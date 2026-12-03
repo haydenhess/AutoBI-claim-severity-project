@@ -28,6 +28,8 @@ This template suggests one way to tell the story. You may rename, combine, or re
 
 ```{r}
 #| label: load-data
+library(ranger)
+library(pdp)
 library(tidyverse)
 
 data_file <- "usautoBI.rda"
@@ -51,38 +53,262 @@ autobi <- as.data.frame(usautoBI) |>
   ) |>
   drop_na() |>
   mutate(log_loss = log(LOSS))
+
+# Baseline regression model
+base_mod = lm(
+  log_loss ~ ATTORNEY + CLMAGE + SEATBELT +
+    CLMINSUR + CLMSEX + MARITAL,
+  data = autobi
+)
+
+# Check sample size
+nobs(base_mod)
+
+# Baseline regression results
+summary(base_mod)
+
+# Attorney loss multiplier and 95% confidence interval
+exp(coef(base_mod)["ATTORNEYYes"])
+exp(confint(base_mod)["ATTORNEYYes", ])
+
 ```
 
 ```{r}
-# Show a primary figure or table only if it helps answer the question.
+ggplot(autobi, aes(x = CLMAGE, y = log_loss, color = ATTORNEY)) +
+  geom_point(alpha = 0.25) +
+  geom_smooth(method = "loess", se = FALSE) +
+  scale_color_manual(values = c("#0072B2", "#D55E00")) +
+  labs(
+    title = "Economic loss by age and attorney involvement",
+    x = "Claimant age (years)",
+    y = "Log economic loss ($1,000s)",
+    color = "Attorney involvement"
+  ) +
+  theme_minimal()
 ```
 
 ## Going beyond the baseline
 
 **Use two STAT 330 method families. Give each part a descriptive heading that states the question or finding, not an assignment label. Explain why you chose each method, how you checked it, and what it adds to the answer.**
 
-### Replace with a question or finding
+### Does the association between attorney involvement and economic loss vary by age?
 
 **Present one method and its most useful evidence.**
 
 ```{r}
-# Analysis code for this part.
+# Model 2: Quadratic age term
+curve_mod = update(
+  base_mod,
+  . ~ . + I(CLMAGE^2)
+)
+
+# Model 3: Quadratic age and attorney interaction
+interaction_mod = update(
+  curve_mod,
+  . ~ . + ATTORNEY:CLMAGE
+)
+
+# Examine both models
+summary(curve_mod)
+summary(interaction_mod)
+
+# Compare nested models using partial F-tests
+anova(base_mod, curve_mod, interaction_mod)
+
+# Regression diagnostics
+par(mfrow = c(2, 2))
+plot(interaction_mod)
+par(mfrow = c(1, 1))
+
+# Ages of interest
+ages = seq(10, 70, by = 10)
+
+# Extract relevant coefficients and covariance matrix
+terms = c("ATTORNEYYes", "ATTORNEYYes:CLMAGE")
+
+b = coef(interaction_mod)[terms]
+V = vcov(interaction_mod)[terms, terms]
+
+# Calculate age-specific estimates and standard errors
+X = cbind(1, ages)
+
+estimate = as.vector(X %*% b)
+se = sqrt(diag(X %*% V %*% t(X)))
+
+# Critical value for 95% confidence intervals
+critical = qt(0.975, df.residual(interaction_mod))
+
+# Create results table
+age_results = data.frame(
+  Age = ages,
+  Multiplier = exp(estimate),
+  Lower = exp(estimate - critical * se),
+  Upper = exp(estimate + critical * se)
+)
+
+knitr::kable(
+  age_results,
+  digits = 2,
+  col.names = c("Age", "Loss multiplier",
+                "Lower 95% CI", "Upper 95% CI"),
+  caption = "Estimated median loss ratios by attorney involvement and claimant age."
+)
 ```
 
-### Replace with another question or finding
+### Which model best predicts economic losses for new claims?
 
 **Present a method from a different family and its most useful evidence. Combine this with the preceding subsection if that creates a clearer story.**
 
 ```{r}
-# Analysis code for this part.
+library(ranger)
+library(pdp)
+# Repeated 5-fold cross-validation
+set.seed(330)
+
+k = 5
+repeats = 20
+n = nrow(autobi)
+
+# Generate identical folds for all models
+fold_list = replicate(
+  repeats,
+  sample(rep(1:k, length.out = n)),
+  simplify = FALSE
+)
+
+# Store RMSE results
+cv_results = matrix(NA, nrow = repeats, ncol = 5)
+
+colnames(cv_results) = c(
+  "Intercept only",
+  "Baseline",
+  "Quadratic",
+  "Interaction",
+  "Random forest"
+)
+
+for (r in 1:repeats) {
+
+  folds = fold_list[[r]]
+
+  predictions = matrix(NA, nrow = n, ncol = 5)
+
+  for (i in 1:k) {
+
+    train = autobi[folds != i, ]
+    test = autobi[folds == i, ]
+
+    # Fit regression models
+    m1 = lm(formula(base_mod), data = train)
+    m2 = lm(formula(curve_mod), data = train)
+    m3 = lm(formula(interaction_mod), data = train)
+
+    # Fit random forest
+    rf = ranger::ranger(
+      log_loss ~ ATTORNEY + CLMAGE + SEATBELT +
+        CLMINSUR + CLMSEX + MARITAL,
+      data = train,
+      num.trees = 500,
+      seed = 330
+    )
+
+    # Predict held-out observations
+    predictions[folds == i, 1] = mean(train$log_loss)
+    predictions[folds == i, 2] = predict(m1, newdata = test)
+    predictions[folds == i, 3] = predict(m2, newdata = test)
+    predictions[folds == i, 4] = predict(m3, newdata = test)
+    predictions[folds == i, 5] = predict(rf, data = test)$predictions
+  }
+
+  # Calculate held-out RMSE
+  errors = predictions - autobi$log_loss
+
+  cv_results[r, ] = sqrt(colMeans(errors^2))
+}
+
+# Summarize results
+cv_summary = data.frame(
+  Model = colnames(cv_results),
+  Mean_RMSE = colMeans(cv_results),
+  SD_RMSE = apply(cv_results, 2, sd)
+)
+
+# Display comparison table
+knitr::kable(
+  cv_summary,
+  digits = 4,
+  row.names = FALSE,
+  col.names = c("Model", "Mean RMSE", "SD of RMSE"),
+  caption = "Repeated 5-fold cross-validation results on log economic loss."
+)
 ```
 
-## A new direction with AI
+## Can a random forest improve claim severity predictions?
 
 **Explain the need revealed by your preliminary course-based work, the extension you implemented with AI support, and what it contributes to the same research question. Show its substantive result on this page and summarize your independent checks. If the extension is an untaught comparator, evaluate it against the core course-based model. Link to the AI-use record instead of placing a transcript here.**
 
 ```{r}
-# Implement the verified extension or show its most useful result.
+library(ranger)
+library(pdp)
+
+set.seed(330)
+
+rf_mod = ranger(
+  log_loss ~ ATTORNEY + CLMAGE + SEATBELT +
+    CLMINSUR + CLMSEX + MARITAL,
+  data = autobi,
+  num.trees = 500,
+  importance = "permutation",
+  seed = 330
+)
+
+# Random forest results
+rf_mod
+
+# Out-of-bag RMSE
+sqrt(rf_mod$prediction.error)
+
+# Variable importance
+sort(rf_mod$variable.importance, decreasing = TRUE)
+
+# Manual partial dependence calculation
+data_yes = autobi
+data_no = autobi
+
+data_yes$ATTORNEY = factor("Yes", levels = c("No", "Yes"))
+data_no$ATTORNEY = factor("No", levels = c("No", "Yes"))
+
+pred_yes = predict(rf_mod, data = data_yes)$predictions
+pred_no = predict(rf_mod, data = data_no)$predictions
+
+manual_difference = mean(pred_yes - pred_no)
+
+# Verify using the pdp package
+pd_results = pdp::partial(
+  rf_mod,
+  pred.var = "ATTORNEY",
+  train = autobi,
+  pred.fun = function(object, newdata) {
+    mean(predict(object, data = newdata)$predictions)
+  }
+)
+
+package_difference =
+  pd_results$yhat[pd_results$ATTORNEY == "Yes"] -
+  pd_results$yhat[pd_results$ATTORNEY == "No"]
+
+# Compare results
+manual_difference
+package_difference
+
+all.equal(manual_difference, package_difference)
+
+# Convert log differences to multipliers
+exp(manual_difference)
+exp(package_difference)
+
+# Compare with baseline regression
+exp(coef(base_mod)["ATTORNEYYes"])
 ```
 
 Details are in the [AI-use record](ai-use.qmd).
