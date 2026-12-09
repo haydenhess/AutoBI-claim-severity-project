@@ -135,7 +135,7 @@ model_comparison = anova(base_mod, curve_mod, interaction_mod)
 
 # Regression diagnostics
 par(mfrow = c(2, 2), oma = c(0, 0, 2, 0))
-plot(interaction_mod)
+plot(interaction_mod, sub.caption = "")
 mtext("Residual diagnostics for the interaction model", outer = TRUE, cex = 1.2)
 par(mfrow = c(1, 1))
 
