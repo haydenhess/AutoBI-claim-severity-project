@@ -2697,7 +2697,7 @@ font-size: 0.88rem;
 <li><strong>Changed:</strong> The suggestion allowed either a random forest or gradient boosting. We chose a random forest (the <code>ranger</code> package) because it needs less tuning and is easier to verify.</li>
 <li><strong>Rejected or corrected:</strong> We did not pursue multiple imputation or an interactive chart. Imputation would address missing data but not model form, and the chart would improve communication without testing the model.</li>
 </ul>
-<p><strong>Connection to the final case study:</strong> The random forest’s cross validated RMSE will appear beside our course models in the model comparison on the final page, along with a partial dependence summary for attorney involvement. If the forest predicts only slightly better, that supports our simpler, interpretable regression. If it predicts much better, that shows structure our regression misses.</p>
+<p><strong>Connection to the final case study:</strong> The random forest’s cross validated RMSE appears beside our course models in the cross validation table, and its partial dependence result is reported in the random forest section. It did not beat the interaction model, which supports using the simpler, interpretable regression.</p>
 </section>
 <section id="independent-verification" class="level2">
 <h2 class="anchored" data-anchor-id="independent-verification">Independent verification</h2>
