@@ -2679,7 +2679,6 @@ font-size: 0.88rem;
 </header>
 
 
-<p>This page is a work log, not a second report. Short bullets are welcome. It is separate from the final case study and does not count toward the 750 to 1,000 word range.</p>
 <section id="starting-point" class="level2">
 <h2 class="anchored" data-anchor-id="starting-point">Starting point</h2>
 <p><strong>AI system and date:</strong> Claude Opus 5.5 (Anthropic), November 8, 2026.</p>
@@ -2687,12 +2686,8 @@ font-size: 0.88rem;
 </section>
 <section id="substantive-prompts" class="level2">
 <h2 class="anchored" data-anchor-id="substantive-prompts">Substantive prompts</h2>
-<p>Paste the exact prompts that shaped the extension. Include the customized extension-selection prompt from the checkpoint and any important implementation follow-ups. Delete unused prompt blocks.</p>
 <blockquote class="blockquote">
 <p>I’m doing a regression case study in R and Quarto on whether attorney involvement is linked to bigger losses on auto bodily injury claims. My response is log total economic loss (in thousands of dollars), and my predictors are attorney (yes or no), claimant age, seatbelt use, whether the claimant’s driver was insured, sex, and marital status. My baseline is an OLS model on the 1,091 claimants with complete data, and it shows claimants with an attorney have about 3.93 times the median loss of those without one (95% CI 3.39 to 4.56), holding the others constant. The main problems I see are that injury severity isn’t in the data, age looks curved, and 249 claimants (19%) got dropped for missing values. I’m already planning to add age squared with an attorney by age interaction and to use repeated 5 fold cross validation. Can you suggest three extensions that stay tied to the regression methods from my class, with one possibly being a model we didn’t learn used as a comparator? For each one, tell me how it helps answer my question, how it would show up in my final report, how to do it, and two ways I could check it. Please don’t pick for me.</p>
-</blockquote>
-<blockquote class="blockquote">
-<p>Replace with another exact prompt, if needed.</p>
 </blockquote>
 </section>
 <section id="my-decisions" class="level2">
@@ -2710,15 +2705,14 @@ font-size: 0.88rem;
 <li><strong>Planned check, benchmark comparison:</strong> Using identical folds and seed, we will compare the forest’s held out RMSE with an intercept only model and our regression. We will also compare the forest’s out of bag error, as defined in the <code>ranger</code> documentation, with its cross validated RMSE to confirm the two agree.</li>
 <li><strong>Planned check, manual calculation:</strong> We will compute the attorney partial dependence by hand, predicting every claimant with attorney set to yes and then to no and averaging the difference. We will confirm it matches the <code>pdp</code> package output and compare its size with the regression’s attorney coefficient of 1.37 on the log scale.</li>
 </ol>
-<p>Link or cite verification sources where appropriate. A second AI response does not count as independent verification.</p>
 </section>
 <section id="remaining-limitation" class="level2">
 <h2 class="anchored" data-anchor-id="remaining-limitation">Remaining limitation</h2>
-<p><strong>State one important uncertainty, failure mode, or limitation that remains.</strong></p>
+<p><strong>State one important uncertainty, failure mode, or limitation that remains.</strong> The random forest used default settings (500 trees, mtry of 2) without tuning, so a tuned forest or gradient boosting might predict slightly better. Neither model can account for injury severity.</p>
 </section>
 <section id="other-ai-use-if-any" class="level2">
 <h2 class="anchored" data-anchor-id="other-ai-use-if-any">Other AI use, if any</h2>
-<p>For the proposal we used Claude (Anthropic) to help find a dataset, debug R code, and proofread wording. We also used it to help set up and publish this site.</p>
+<p>For the project we used Claude (Anthropic) to help find a dataset, debug R code, and proofread wording. We also used it to help set up and publish this site.</p>
 
 
 </section>

@@ -20,9 +20,9 @@ When an automobile accident results in bodily injury, insurance companies must e
 
 **Observational unit:** One injured claimant, the person on whom every variable is measured. Each claimant has one claim, and the data contain 1,340 claimants.
 
-**Response Variable:** The claimant’s total economic loss, measured in thousands of U.S. dollars.
+**Response variable:** The claimant’s total economic loss, measured in thousands of U.S. dollars.
 
-**Data limitations:** After removing observations with missing values, primarily claimant age, 1,091 claims remained for analysis. The dataset also does not record injury severity, which may influence both economic loss and the likelihood of hiring an attorney.
+**Data limitations:** After removing observations with missing values, primarily claimant age, 1,091 claimants remained for analysis. The dataset also does not record injury severity, which may influence both economic loss and the likelihood of hiring an attorney.
 
 ## What the baseline shows
 
@@ -81,6 +81,8 @@ exp(confint(base_mod)["ATTORNEYYes", ])
 ```
 
 ```{r}
+#| fig-cap: "Claims with an attorney have larger losses at nearly every age."
+#| fig-alt: "Scatterplot of log economic loss against claimant age, colored by attorney involvement, with a smooth curve for each group."
 ggplot(autobi, aes(x = CLMAGE, y = log_loss, color = ATTORNEY)) +
   geom_point(alpha = 0.25) +
   geom_smooth(method = "loess", se = FALSE) +
@@ -109,6 +111,8 @@ The interaction model suggests that the association between attorney involvement
 The diagnostic plots show generally centered residuals, although some departures from normality are present in the tails. These departures warrant caution when interpreting confidence intervals.
 
 ```{r}
+#| fig-cap: "Residual diagnostics for the interaction model."
+#| fig-alt: "Four standard regression diagnostic plots: residuals versus fitted, normal Q-Q, scale-location, and residuals versus leverage."
 #| fig-width: 9
 #| fig-height: 7
 # Model 2: Quadratic age term
@@ -170,11 +174,13 @@ knitr::kable(
 )
 ```
 
+
 ### Which model best predicts economic losses for new claims?
 
 To evaluate how well each model predicts economic losses for new claims, we performed five-fold cross-validation repeated 20 times. We used the same folds for each model to ensure a fair comparison and evaluated predictive performance using root mean squared error (RMSE) on the log-loss scale. Lower RMSE values indicate better predictive performance.
 
 The interaction model had the lowest average RMSE at 1.1920, followed closely by the quadratic model at 1.1945. The baseline model had an RMSE of 1.2429. Although the interaction term was statistically significant, it provided only a small improvement in predictive accuracy. Most of the improvement came from adding the quadratic age term. We selected the interaction model because it provided the lowest average RMSE while allowing us to interpret how the association between attorney involvement and economic loss varies with age.
+
 ```{r}
 #| message: false
 #| warning: false
@@ -344,7 +350,7 @@ Details are in the [AI-use record](ai-use.qmd).
 
 Our analysis found that attorney involvement is associated with substantially higher economic losses on automobile bodily injury claims, even after accounting for other claimant characteristics. This association also appears to become stronger as claimant age increases. Claims managers and actuaries could use this information to identify potentially expensive claims and adjust their estimates as additional information becomes available.
 
-However, these results should be interpreted with caution. The data do not include injury severity, and individuals with more serious injuries may be more likely to hire an attorney. Therefore, we cannot conclude that hiring an attorney causes higher economic losses. Additionally, approximately 19% of claims were excluded due to missing information, and the data were collected in 2002, limiting how well these findings may apply to current claims.
+However, these results should be interpreted with caution. The data do not include injury severity, and individuals with more serious injuries may be more likely to hire an attorney. Therefore, we cannot conclude that hiring an attorney causes higher economic losses. Additionally, approximately 19% of claimants were excluded due to missing information, and the data were collected in 2002, limiting how well these findings may apply to current claims.
 
 Future research could use more recent claims data that include injury severity and the timing of attorney involvement to better understand these relationships.
 
@@ -353,4 +359,4 @@ Future research could use more recent claims data that include injury severity a
 - **Data:** usautoBI from the CASdatasets R package (Dutang and Charpentier), <https://github.com/dutangc/CASdatasets>. The code downloads `usautoBI.rda` from GitHub on first render.
 - **Repository:** <https://github.com/haydenhess/AutoBI-claim-severity-project>
 - [AI-use record](ai-use.qmd)
-- **Other sources:** Cite package documentation, articles, code, and other sources that materially informed the work.
+- **Other sources:** - Frees, E. W. (2010). *Regression Modeling with Actuarial and Financial Applications.* Cambridge University Press. Wright, M. N., & Ziegler, A. (2017). ranger: A fast implementation of random forests. *Journal of Statistical Software, 77*(1). Greenwell, B. M. (2017). pdp: An R package for constructing partial dependence plots. *The R Journal, 9*(1).
