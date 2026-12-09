@@ -269,7 +269,7 @@ knitr::kable(
 
 ## Can a random forest improve claim severity predictions?
 
-With the assistance of AI, we implemented a random forest model to determine whether a more flexible modeling approach could improve predictive accuracy. Random forests can capture nonlinear relationships and interactions without requiring us to specify them beforehand. We used 500 trees and the same six predictors included in our regression models.
+With AI's help choosing an extension, we implemented a random forest model to determine whether a more flexible modeling approach could improve predictive accuracy. Random forests can capture nonlinear relationships and interactions without requiring us to specify them beforehand. We used 500 trees and the same six predictors included in our regression models.
 
 The random forest produced a cross-validated RMSE of 1.1965, slightly higher than the interaction model’s RMSE of 1.1920. Attorney involvement was also the most important predictor based on permutation importance.
 
