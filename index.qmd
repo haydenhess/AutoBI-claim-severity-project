@@ -357,6 +357,7 @@ Future research could use more recent claims data that include injury severity a
 ## Data and code
 
 - **Data:** usautoBI from the CASdatasets R package (Dutang and Charpentier), <https://github.com/dutangc/CASdatasets>. The code downloads `usautoBI.rda` from GitHub on first render.
+- **Software:** R with the tidyverse, ranger, pdp, and knitr packages, rendered with Quarto. Install the packages with `install.packages(c("tidyverse", "ranger", "pdp", "knitr"))`.
 - **Repository:** <https://github.com/haydenhess/AutoBI-claim-severity-project>
 - [AI-use record](ai-use.qmd)
 - **Other sources:** Frees, E. W. (2010). *Regression Modeling with Actuarial and Financial Applications.* Cambridge University Press. Wright, M. N., & Ziegler, A. (2017). ranger: A fast implementation of random forests. *Journal of Statistical Software, 77*(1). Greenwell, B. M. (2017). pdp: An R package for constructing partial dependence plots. *The R Journal, 9*(1).

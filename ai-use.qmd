@@ -7,7 +7,7 @@ author: "Hayden Hess and Peyton McCall"
 
 ## Starting point
 
-**AI system and date:** Claude Opus 5.5 (Anthropic), November 8, 2026.
+**AI system and date:** Claude Opus 5.5 (Anthropic), November 8 and December 9, 2026.
 
 We asked how attorney involvement is associated with a claimant's total economic loss on an auto bodily injury claim, after accounting for age, seatbelt use, sex, marital status, and whether the driver of the claimant's vehicle was insured. Our core model is an ordinary least squares regression of log loss on those six predictors, fit to the 1,091 claimants with complete data. Holding the other predictors constant, claimants with an attorney have an estimated median loss 3.93 times that of claimants without one (95% CI 3.39 to 4.56). Injury severity is not recorded, the age relationship looks curved, and 249 of 1,340 claimants (19%) were dropped for missing values, mostly missing age.
 
@@ -36,4 +36,4 @@ The random forest used default settings (500 trees, mtry of 2) without tuning, s
 
 ## Other AI use, if any
 
-For the project we used Claude (Anthropic) to help find a dataset, debug R code, and proofread wording. We also used it to help set up and publish this site.
+For the project we used Claude (Anthropic) to help find a dataset, debug R code, and proofread wording. We also used it to help set up and publish this site. We also used it to review the final page against the assignment checklist and to help word the verification results and citations.

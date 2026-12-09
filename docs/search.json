@@ -4,14 +4,14 @@
     "href": "ai-use.html",
     "title": "AI Use and Verification",
     "section": "",
-    "text": "AI system and date: Claude Opus 5.5 (Anthropic), November 8, 2026.\nWe asked how attorney involvement is associated with a claimant’s total economic loss on an auto bodily injury claim, after accounting for age, seatbelt use, sex, marital status, and whether the driver of the claimant’s vehicle was insured. Our core model is an ordinary least squares regression of log loss on those six predictors, fit to the 1,091 claimants with complete data. Holding the other predictors constant, claimants with an attorney have an estimated median loss 3.93 times that of claimants without one (95% CI 3.39 to 4.56). Injury severity is not recorded, the age relationship looks curved, and 249 of 1,340 claimants (19%) were dropped for missing values, mostly missing age."
+    "text": "AI system and date: Claude Opus 5.5 (Anthropic), November 8 and December 9, 2026.\nWe asked how attorney involvement is associated with a claimant’s total economic loss on an auto bodily injury claim, after accounting for age, seatbelt use, sex, marital status, and whether the driver of the claimant’s vehicle was insured. Our core model is an ordinary least squares regression of log loss on those six predictors, fit to the 1,091 claimants with complete data. Holding the other predictors constant, claimants with an attorney have an estimated median loss 3.93 times that of claimants without one (95% CI 3.39 to 4.56). Injury severity is not recorded, the age relationship looks curved, and 249 of 1,340 claimants (19%) were dropped for missing values, mostly missing age."
   },
   {
     "objectID": "ai-use.html#starting-point",
     "href": "ai-use.html#starting-point",
     "title": "AI Use and Verification",
     "section": "",
-    "text": "AI system and date: Claude Opus 5.5 (Anthropic), November 8, 2026.\nWe asked how attorney involvement is associated with a claimant’s total economic loss on an auto bodily injury claim, after accounting for age, seatbelt use, sex, marital status, and whether the driver of the claimant’s vehicle was insured. Our core model is an ordinary least squares regression of log loss on those six predictors, fit to the 1,091 claimants with complete data. Holding the other predictors constant, claimants with an attorney have an estimated median loss 3.93 times that of claimants without one (95% CI 3.39 to 4.56). Injury severity is not recorded, the age relationship looks curved, and 249 of 1,340 claimants (19%) were dropped for missing values, mostly missing age."
+    "text": "AI system and date: Claude Opus 5.5 (Anthropic), November 8 and December 9, 2026.\nWe asked how attorney involvement is associated with a claimant’s total economic loss on an auto bodily injury claim, after accounting for age, seatbelt use, sex, marital status, and whether the driver of the claimant’s vehicle was insured. Our core model is an ordinary least squares regression of log loss on those six predictors, fit to the 1,091 claimants with complete data. Holding the other predictors constant, claimants with an attorney have an estimated median loss 3.93 times that of claimants without one (95% CI 3.39 to 4.56). Injury severity is not recorded, the age relationship looks curved, and 249 of 1,340 claimants (19%) were dropped for missing values, mostly missing age."
   },
   {
     "objectID": "ai-use.html#substantive-prompts",
@@ -46,7 +46,7 @@
     "href": "ai-use.html#other-ai-use-if-any",
     "title": "AI Use and Verification",
     "section": "Other AI use, if any",
-    "text": "Other AI use, if any\nFor the project we used Claude (Anthropic) to help find a dataset, debug R code, and proofread wording. We also used it to help set up and publish this site."
+    "text": "Other AI use, if any\nFor the project we used Claude (Anthropic) to help find a dataset, debug R code, and proofread wording. We also used it to help set up and publish this site. We also used it to review the final page against the assignment checklist and to help word the verification results and citations."
   },
   {
     "objectID": "index.html",
@@ -95,6 +95,6 @@
     "href": "index.html#data-and-code",
     "title": "Attorney Involvement and Auto Bodily Injury Claim Losses",
     "section": "Data and code",
-    "text": "Data and code\n\nData: usautoBI from the CASdatasets R package (Dutang and Charpentier), https://github.com/dutangc/CASdatasets. The code downloads usautoBI.rda from GitHub on first render.\nRepository: https://github.com/haydenhess/AutoBI-claim-severity-project\nAI-use record\nOther sources: Frees, E. W. (2010). Regression Modeling with Actuarial and Financial Applications. Cambridge University Press. Wright, M. N., & Ziegler, A. (2017). ranger: A fast implementation of random forests. Journal of Statistical Software, 77(1). Greenwell, B. M. (2017). pdp: An R package for constructing partial dependence plots. The R Journal, 9(1)."
+    "text": "Data and code\n\nData: usautoBI from the CASdatasets R package (Dutang and Charpentier), https://github.com/dutangc/CASdatasets. The code downloads usautoBI.rda from GitHub on first render.\nSoftware: R with the tidyverse, ranger, pdp, and knitr packages, rendered with Quarto. Install the packages with install.packages(c(\"tidyverse\", \"ranger\", \"pdp\", \"knitr\")).\nRepository: https://github.com/haydenhess/AutoBI-claim-severity-project\nAI-use record\nOther sources: Frees, E. W. (2010). Regression Modeling with Actuarial and Financial Applications. Cambridge University Press. Wright, M. N., & Ziegler, A. (2017). ranger: A fast implementation of random forests. Journal of Statistical Software, 77(1). Greenwell, B. M. (2017). pdp: An R package for constructing partial dependence plots. The R Journal, 9(1)."
   }
 ]
