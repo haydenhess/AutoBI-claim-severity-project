@@ -111,7 +111,6 @@ The interaction model suggests that the association between attorney involvement
 The diagnostic plots show generally centered residuals, although some departures from normality are present in the tails. These departures warrant caution when interpreting confidence intervals.
 
 ```{r}
-#| fig-cap: "Residual diagnostics for the interaction model."
 #| fig-alt: "Four standard regression diagnostic plots: residuals versus fitted, normal Q-Q, scale-location, and residuals versus leverage."
 #| fig-width: 9
 #| fig-height: 7
@@ -135,8 +134,9 @@ interaction_summary = summary(interaction_mod)
 model_comparison = anova(base_mod, curve_mod, interaction_mod)
 
 # Regression diagnostics
-par(mfrow = c(2, 2))
+par(mfrow = c(2, 2), oma = c(0, 0, 2, 0))
 plot(interaction_mod)
+mtext("Residual diagnostics for the interaction model", outer = TRUE, cex = 1.2)
 par(mfrow = c(1, 1))
 
 # Ages of interest
