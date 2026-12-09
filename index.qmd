@@ -6,28 +6,35 @@ date: last-modified
 description: "A STAT 330 regression case study of attorney involvement and claim severity using the CASdatasets usautoBI data."
 ---
 
-**Narrative word count:** Replace with a number from 750 to 1,000.
-
-::: {.callout-tip}
-This template suggests one way to tell the story. You may rename, combine, or reorder headings and add, remove, or move code chunks. Use plots, tables, selected model output, and prose in whatever combination best communicates your evidence. Keep every required part easy to find, use no more than four primary figures or tables, and delete this note and all bold prompts before submitting.
-:::
+**Narrative word count:** 956
 
 ## The question
 
-**Research question.** How is attorney involvement associated with a claimant's total economic loss on an automobile bodily injury claim, after accounting for the claimant's age, seatbelt use, sex, marital status, and whether the driver of the claimant's vehicle was insured?
+When an automobile accident results in bodily injury, insurance companies must estimate how costly the claim may become. One factor that may help claims managers and actuaries anticipate larger losses is whether the injured claimant hires an attorney.
 
-**Audience.** Claims managers and actuaries who estimate bodily injury claim severity.
+**Research question:** How is attorney involvement associated with a claimant's total economic loss on an automobile bodily injury claim, after accounting for the claimant's age, seatbelt use, sex, marital status, and whether the driver of the claimant's vehicle was insured?
 
-**Data source.** The usautoBI data from the CASdatasets R package (Dutang and Charpentier), collected in 2002 by the Insurance Research Council and published with Frees (2010).
+**Audience:** Claims managers and actuaries who estimate bodily injury claim severity.
 
-**Observational unit.** One injured claimant, the person on whom every variable is measured. Each claimant has one claim, and the data contain 1,340 claimants.
+**Data source:** The usautoBI data from the CASdatasets R package (Dutang and Charpentier), collected in 2002 by the Insurance Research Council and published with Frees (2010).
+
+**Observational unit:** One injured claimant, the person on whom every variable is measured. Each claimant has one claim, and the data contain 1,340 claimants.
+
+**Response Variable:** The claimant’s total economic loss, measured in thousands of U.S. dollars.
+
+**Data limitations:** After removing observations with missing values, primarily claimant age, 1,091 claims remained for analysis. The dataset also does not record injury severity, which may influence both economic loss and the likelihood of hiring an attorney.
 
 ## What the baseline shows
 
-**Describe and justify a simple course-based baseline regression model. Interpret the result that best establishes the rest of the story, including its direction, magnitude, scale, and uncertainty. Explain one limitation or unresolved pattern that motivates deeper analysis.**
+We began by fitting a multiple linear regression model using attorney involvement, claimant age, seatbelt use, sex, marital status, and driver insurance status as predictors. Because economic losses were heavily right-skewed, we applied a natural log transformation to the response variable. This also allowed us to interpret the association between attorney involvement and economic loss as a multiplier.
+
+Holding all other predictors constant, claimants represented by an attorney had an estimated median economic loss 3.93 times that of claimants without an attorney, with a 95% confidence interval of 3.39 to 4.56. However, our baseline model assumes that the relationship between age and log economic loss is linear and that the attorney multiplier remains constant across all ages. The exploratory plot below suggests that both relationships deserve further investigation.
 
 ```{r}
 #| label: load-data
+#| results: hide
+#| message: false
+#| warning: false
 library(ranger)
 library(pdp)
 library(tidyverse)
@@ -89,13 +96,21 @@ ggplot(autobi, aes(x = CLMAGE, y = log_loss, color = ATTORNEY)) +
 
 ## Going beyond the baseline
 
-**Use two STAT 330 method families. Give each part a descriptive heading that states the question or finding, not an assignment label. Explain why you chose each method, how you checked it, and what it adds to the answer.**
+
 
 ### Does the association between attorney involvement and economic loss vary by age?
 
-**Present one method and its most useful evidence.**
+The exploratory plot suggests that economic losses increase with claimant age before leveling off. To account for this nonlinear relationship, we added a quadratic age term to our baseline model. We then added an interaction between attorney involvement and claimant age to determine whether the association between attorney involvement and economic loss changes with age.
+
+We used partial F-tests to compare the three models. Both the quadratic age term (p < 0.001) and the interaction term (p = 0.0078) significantly improved model fit. The adjusted R-squared increased from 0.2707 in the baseline model to 0.3315 in the interaction model.
+
+The interaction model suggests that the association between attorney involvement and economic loss becomes stronger as claimants get older. For example, holding other predictors constant, the estimated median loss multiplier increases from 3.35 at age 20 to 5.24 at age 60. The wider confidence intervals at older ages indicate greater uncertainty in these estimates.
+
+The diagnostic plots show generally centered residuals, although some departures from normality are present in the tails. These departures warrant caution when interpreting confidence intervals.
 
 ```{r}
+#| fig-width: 9
+#| fig-height: 7
 # Model 2: Quadratic age term
 curve_mod = update(
   base_mod,
@@ -109,11 +124,11 @@ interaction_mod = update(
 )
 
 # Examine both models
-summary(curve_mod)
-summary(interaction_mod)
+curve_summary = summary(curve_mod)
+interaction_summary = summary(interaction_mod)
 
 # Compare nested models using partial F-tests
-anova(base_mod, curve_mod, interaction_mod)
+model_comparison = anova(base_mod, curve_mod, interaction_mod)
 
 # Regression diagnostics
 par(mfrow = c(2, 2))
@@ -157,9 +172,12 @@ knitr::kable(
 
 ### Which model best predicts economic losses for new claims?
 
-**Present a method from a different family and its most useful evidence. Combine this with the preceding subsection if that creates a clearer story.**
+To evaluate how well each model predicts economic losses for new claims, we performed five-fold cross-validation repeated 20 times. We used the same folds for each model to ensure a fair comparison and evaluated predictive performance using root mean squared error (RMSE) on the log-loss scale. Lower RMSE values indicate better predictive performance.
 
+The interaction model had the lowest average RMSE at 1.1920, followed closely by the quadratic model at 1.1945. The baseline model had an RMSE of 1.2429. Although the interaction term was statistically significant, it provided only a small improvement in predictive accuracy. Most of the improvement came from adding the quadratic age term. We selected the interaction model because it provided the lowest average RMSE while allowing us to interpret how the association between attorney involvement and economic loss varies with age.
 ```{r}
+#| message: false
+#| warning: false
 library(ranger)
 library(pdp)
 # Repeated 5-fold cross-validation
@@ -245,9 +263,18 @@ knitr::kable(
 
 ## Can a random forest improve claim severity predictions?
 
-**Explain the need revealed by your preliminary course-based work, the extension you implemented with AI support, and what it contributes to the same research question. Show its substantive result on this page and summarize your independent checks. If the extension is an untaught comparator, evaluate it against the core course-based model. Link to the AI-use record instead of placing a transcript here.**
+With the assistance of AI, we implemented a random forest model to determine whether a more flexible modeling approach could improve predictive accuracy. Random forests can capture nonlinear relationships and interactions without requiring us to specify them beforehand. We used 500 trees and the same six predictors included in our regression models.
+
+The random forest produced a cross-validated RMSE of 1.1965, slightly higher than the interaction model’s RMSE of 1.1920. Attorney involvement was also the most important predictor based on permutation importance.
+
+We independently verified our results in two ways. First, we compared the random forest’s out-of-bag RMSE of 1.1929 with its cross-validated RMSE and found similar results. Second, we manually calculated the partial dependence of attorney involvement and confirmed that it matched the output from the pdp package. Both calculations produced a geometric mean loss multiplier of 3.47, compared with 3.93 from our baseline regression.
+
+Given the similar predictive performance, we preferred the interaction model because its results are easier to interpret and communicate to claims managers and actuaries.
 
 ```{r}
+#| results: hide
+#| message: false
+#| warning: false
 library(ranger)
 library(pdp)
 
@@ -315,7 +342,11 @@ Details are in the [AI-use record](ai-use.qmd).
 
 ## What this means
 
-**Answer the research question directly. Distinguish statistical evidence from practical importance, state the most consequential limitations, and suggest one sensible next step. Avoid causal claims unless the study design supports them.**
+Our analysis found that attorney involvement is associated with substantially higher economic losses on automobile bodily injury claims, even after accounting for other claimant characteristics. This association also appears to become stronger as claimant age increases. Claims managers and actuaries could use this information to identify potentially expensive claims and adjust their estimates as additional information becomes available.
+
+However, these results should be interpreted with caution. The data do not include injury severity, and individuals with more serious injuries may be more likely to hire an attorney. Therefore, we cannot conclude that hiring an attorney causes higher economic losses. Additionally, approximately 19% of claims were excluded due to missing information, and the data were collected in 2002, limiting how well these findings may apply to current claims.
+
+Future research could use more recent claims data that include injury severity and the timing of attorney involvement to better understand these relationships.
 
 ## Data and code
 
