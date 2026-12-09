@@ -25,21 +25,21 @@
     "href": "ai-use.html#my-decisions",
     "title": "AI Use and Verification",
     "section": "My decisions",
-    "text": "My decisions\n\nAccepted: We selected the second suggestion, a model not taught in class used as a comparator. We will fit a random forest to log loss with the same six predictors and compare it with our course models using the same repeated 5 fold cross validation folds and held out RMSE.\nChanged: The suggestion allowed either a random forest or gradient boosting. We chose a random forest (the ranger package) because it needs less tuning and is easier to verify.\nRejected or corrected: We did not pursue multiple imputation or an interactive chart. Imputation would address missing data but not model form, and the chart would improve communication without testing the model.\n\nConnection to the final case study: The random forest’s cross validated RMSE will appear beside our course models in the model comparison on the final page, along with a partial dependence summary for attorney involvement. If the forest predicts only slightly better, that supports our simpler, interpretable regression. If it predicts much better, that shows structure our regression misses."
+    "text": "My decisions\n\nAccepted: We selected the second suggestion, a model not taught in class used as a comparator. We fit a random forest to log loss with the same six predictors and compare it with our course models using the same repeated 5 fold cross validation folds and held out RMSE.\nChanged: The suggestion allowed either a random forest or gradient boosting. We chose a random forest (the ranger package) because it needs less tuning and is easier to verify.\nRejected or corrected: We did not pursue multiple imputation or an interactive chart. Imputation would address missing data but not model form, and the chart would improve communication without testing the model.\n\nConnection to the final case study: The random forest’s cross validated RMSE will appear beside our course models in the model comparison on the final page, along with a partial dependence summary for attorney involvement. If the forest predicts only slightly better, that supports our simpler, interpretable regression. If it predicts much better, that shows structure our regression misses."
   },
   {
     "objectID": "ai-use.html#independent-verification",
     "href": "ai-use.html#independent-verification",
     "title": "AI Use and Verification",
     "section": "Independent verification",
-    "text": "Independent verification\n\nPlanned check, benchmark comparison: Using identical folds and seed, we will compare the forest’s held out RMSE with an intercept only model and our regression. We will also compare the forest’s out of bag error, as defined in the ranger documentation, with its cross validated RMSE to confirm the two agree.\nPlanned check, manual calculation: We will compute the attorney partial dependence by hand, predicting every claimant with attorney set to yes and then to no and averaging the difference. We will confirm it matches the pdp package output and compare its size with the regression’s attorney coefficient of 1.37 on the log scale."
+    "text": "Independent verification\n\nBenchmark comparison: Using identical folds, the forest’s CV RMSE (1.1965) beat the intercept only model (1.4467) and the baseline (1.2429) but not the interaction model (1.1920). Its out of bag RMSE (1.1929), as defined in the ranger documentation, closely matched its CV RMSE.\nManual calculation: Our hand computed partial dependence for attorney involvement, predicting every claimant with attorney set to yes and then to no and averaging the difference, matched the pdp package exactly (all.equal returned TRUE), giving a multiplier of 3.47 compared with 3.93 from the regression."
   },
   {
     "objectID": "ai-use.html#remaining-limitation",
     "href": "ai-use.html#remaining-limitation",
     "title": "AI Use and Verification",
     "section": "Remaining limitation",
-    "text": "Remaining limitation\nState one important uncertainty, failure mode, or limitation that remains. The random forest used default settings (500 trees, mtry of 2) without tuning, so a tuned forest or gradient boosting might predict slightly better. Neither model can account for injury severity."
+    "text": "Remaining limitation\nThe random forest used default settings (500 trees, mtry of 2) without tuning, so a tuned forest or gradient boosting might predict slightly better. Neither model can account for injury severity."
   },
   {
     "objectID": "ai-use.html#other-ai-use-if-any",
